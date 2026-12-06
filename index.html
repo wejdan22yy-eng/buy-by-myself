@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سأشتري بنفسي</title>
+<style>
+:root{--navy:#183b56;--teal:#168c83;--mint:#e8f6f2;--gold:#f4bd4f;--ink:#263746;--paper:#fffdf8;--pink:#f8e9e5}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:linear-gradient(120deg,#183b56,#168c83);color:white;padding:28px 18px;text-align:center}
+header h1{margin:0;font-size:clamp(25px,5vw,38px)}header p{margin:8px 0 0}
+nav{position:sticky;top:0;background:white;z-index:5;display:flex;gap:7px;overflow:auto;padding:10px;border-bottom:1px solid #dce7e4}
+nav button,.btn{border:0;border-radius:12px;padding:10px 15px;background:var(--navy);color:white;font-weight:bold;cursor:pointer;white-space:nowrap}
+nav button.active{background:var(--teal)}
+.btn.warn{background:#b34b38}.btn.ok{background:#137b50}.btn.gold{background:#c98a12;color:#fff}
+main{max-width:1100px;margin:auto;padding:18px}
+.panel{display:none}.panel.active{display:block}.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 14px #183b5610;border:1px solid #e2ece9}
+h2{color:var(--navy);margin-top:0}h3{color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.money{border:3px solid #d6e9e3;border-radius:16px;padding:14px;text-align:center;background:#f9fffc;cursor:pointer;transition:.15s}
+.money:hover{border-color:var(--teal);transform:translateY(-2px)}
+.money .num{font-size:26px;font-weight:900;color:var(--navy)}.money .kind{font-size:14px;color:#557}
+.currency-box{min-height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;position:relative}
+.currency-img{max-width:100%;max-height:105px;border-radius:10px;object-fit:contain;box-shadow:0 2px 8px #00000018}
+.currency-img.coin-img{width:98px;height:98px;border-radius:50%;object-fit:cover;border:3px solid #d4a638}
+.fallback-visual{width:100%;display:flex;align-items:center;justify-content:center}
+.note{background:linear-gradient(135deg,#e4f1d9,#b9d9c4);border:3px solid #5c9a78;border-radius:12px;min-height:95px;width:100%;display:flex;align-items:center;justify-content:space-around;color:#174b3a;font-weight:bold}
+.coin{width:95px;height:95px;border-radius:50%;margin:auto;background:radial-gradient(circle,#fff3b9,#e7b94e);border:7px double #bd8c2c;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:bold;color:#76500c}
+.product{background:#f4f8fb;border-radius:16px;padding:10px;text-align:center;min-height:125px;display:flex;align-items:center;justify-content:center}
+.product img{width:100%;max-width:160px;height:110px;object-fit:cover;border-radius:12px;box-shadow:0 2px 8px #00000014}
+.step-photo{width:100%;height:125px;object-fit:cover;border-radius:12px;margin-bottom:8px;box-shadow:0 2px 8px #00000014}
+.big{font-size:clamp(24px,5vw,40px);font-weight:900;color:var(--navy)}
+.question{font-size:22px;font-weight:bold;text-align:center;margin:14px}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.options button{padding:14px;border:2px solid #cbded8;border-radius:14px;background:white;font-size:20px;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.options button img{max-height:58px;max-width:105px;border-radius:6px;object-fit:contain}
+.options button img.coin-img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.options button:focus,.options button:hover{border-color:var(--teal);background:var(--mint)}
+.feedback{min-height:40px;text-align:center;font-weight:bold;font-size:19px;margin:10px}
+.good{color:#137b50}.bad{color:#b34b38}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+label{display:block;font-weight:bold;margin:8px 0 4px}input,select{padding:11px;border:1px solid #b8cbc5;border-radius:10px;font:inherit}
+.small{font-size:14px;color:#52656c}.tag{display:inline-block;background:var(--mint);padding:4px 10px;border-radius:20px;margin:3px}
+.step{border-right:5px solid var(--gold);padding:10px 14px;margin:10px 0;background:#fffaf0;border-radius:8px}
+footer{text-align:center;background:#183b56;color:white;padding:25px;margin-top:25px}
+@media print{nav,.no-print,.btn,header p{display:none!important}body{background:white}.panel{display:block!important;page-break-after:always}.card{box-shadow:none;break-inside:avoid}.money{break-inside:avoid}}
+</style></head>
+<body>
+<header><h1>🛍️ سأشتري بنفسي</h1><p>برنامج تعليمي تفاعلي لتعلّم النقود السعودية ومهارات التسوق في المدرسة والبيت</p></header>
+<nav class="no-print" id="nav">
+<button type="button" class="active" data-tab="start">البداية</button>
+<button type="button" data-tab="money">أتعرف على النقود</button>
+<button type="button" data-tab="match">أطابق المبلغ</button>
+<button type="button" data-tab="buy">أشتري وأدفع</button>
+<button type="button" data-tab="shop">متجر التدريب</button>
+<button type="button" data-tab="cards">بطاقات للطباعة</button>
+<button type="button" data-tab="guide">دليل المعلم والأسرة</button>
+<button type="button" data-tab="record">متابعة التقدم</button>
+</nav>
+<main>
+<section id="start" class="panel active">
+<div class="card"><h2>أهلًا بالبطل والبطلة! 🌷</h2><p class="big">أنا أتعلم كيف أستخدم النقود لأشتري ما أحتاجه.</p><p>نتعلم خطوة خطوة: أتعرف على النقود، أختار المبلغ، أنظر إلى السعر، ثم أدفع للبائع.</p><div class="row"><button type="button" class="btn" onclick="speakByKey('welcome')">🔊 اسمع الترحيب</button><button type="button" class="btn" onclick="window.print()">🖨️ طباعة الحقيبة</button></div></div>
+<div class="grid">
+<div class="card"><div class="product"><img src="https://www.leftovercurrency.com/app/uploads/2020/09/1-riyal-coin-saudi-arabia-obverse-1.jpg" alt="ريال سعودي" onerror="this.style.display='none'"></div><h3>١. أتعرف</h3><p>أميز قيمة النقود السعودية.</p></div>
+<div class="card"><div class="product"><img src="https://media.istockphoto.com/id/1184048369/photo/woman-is-shopping-in-supermarket-and-scanning-barcode-with-smartphone.jpg?s=612x612&w=0&k=20&c=Chvm-dp_pUoCp_21RVIwxPbUR3tHN2HeiKBQrg8SCKA=" alt="اختيار المبلغ والسعر" onerror="this.style.display='none'"></div><h3>٢. أختار</h3><p>أختار المبلغ الصحيح.</p></div>
+<div class="card"><div class="product"><img src="https://media.istockphoto.com/id/1729402032/photo/an-unrecognizable-beautiful-woman-holding-her-shopping-bags.jpg?s=612x612&w=0&k=20&c=lld45QpIxSQUrhVsZLPuSC3X08jJYU6rsHT8U4l7MS0=" alt="إتمام الشراء" onerror="this.style.display='none'"></div><h3>٣. أشتري</h3><p>أدفع ثمن السلعة.</p></div>
+</div>
+<div class="card"><h2>أهداف الحقيبة</h2><ul><li>تمييز فئات النقود السعودية: ١، ٥، ١٠، ٢٠، ٥٠ ريالًا.</li><li>مطابقة الرقم مع قيمة النقود.</li><li>اختيار مبلغ يساوي سعر سلعة مألوفة.</li><li>اتباع خطوات شراء بسيطة والتواصل بطلب السلعة.</li><li>التدرب على الانتظار وتسليم النقود واستلام المشتريات.</li></ul><p class="small">ملاحظة: يتم تحميل صور العملات السعودية والسلع الحقيقية عند توفر الإنترنت، مع عرض بديل تدريبي واضح تلقائيًا في حال عدم توفر الاتصال.</p></div>
+</section>
+
+<section id="money" class="panel">
+<div class="card"><h2>أتعرف على النقود السعودية</h2><p>الضغط على كل بطاقة لسماع اسم الفئة وقيمتها بالصوت المسجل.</p><div class="grid" id="moneyGrid"></div></div>
+<div class="card"><h3>قاعدة مهمة</h3><p class="big">الرقم يخبرني كم تساوي النقود.</p><button type="button" class="btn" onclick="speakByKey('rule')">🔊 استمع للقاعدة</button></div>
+</section>
+
+<section id="match" class="panel">
+<div class="card"><h2>اللعبة الأولى: اختيار النقود المطابقة</h2><p>النظر إلى المبلغ، ثم اختيار البطاقة التي تحمل القيمة نفسها.</p><div class="question" id="matchQ"></div><div class="options" id="matchOpts"></div><div class="feedback" id="matchFb" aria-live="polite"></div><div class="row"><button type="button" class="btn" onclick="newMatch()">سؤال جديد</button><button type="button" class="btn" onclick="speakMatchQuestion()">🔊 اسمع السؤال</button></div><p class="small">يمكن تقديم خيارين فقط في البداية، ثم زيادة الخيارات تدريجيًا.</p></div>
+</section>
+
+<section id="buy" class="panel">
+<div class="card"><h2>اللعبة الثانية: كم أدفع؟</h2><p>مشاهدة السلعة وسعرها، ثم اختيار المبلغ المناسب.</p><div class="product" id="buyEmoji"></div><div class="question" id="buyQ"></div><div class="options" id="buyOpts"></div><div class="feedback" id="buyFb" aria-live="polite"></div><div class="row"><button type="button" class="btn" onclick="newBuy()">سلعة جديدة</button><button type="button" class="btn" onclick="speakBuyQuestion()">🔊 اسمع السعر</button></div></div>
+<div class="card"><h3>خطوات الدفع الحقيقية المصورة</h3><div class="grid">
+<div class="step"><img class="step-photo" src="https://media.istockphoto.com/id/1184048369/photo/woman-is-shopping-in-supermarket-and-scanning-barcode-with-smartphone.jpg?s=612x612&w=0&k=20&c=Chvm-dp_pUoCp_21RVIwxPbUR3tHN2HeiKBQrg8SCKA=" alt="أنظر إلى السلعة والسعر" onerror="this.style.display='none'"><div>١. أنظر إلى السلعة والسعر.</div></div>
+<div class="step"><img class="step-photo" src="https://media.istockphoto.com/id/911564200/photo/female-hand-with-money-in-supermarket-shop-american-dollar-us-dollar-cash-on-cashiers-desk.jpg?s=612x612&w=0&k=20&c=xO-GSpib4Y3mzyQYfD76_nHCH7AKj0Yyf1PpRUgNGow=" alt="أختار النقود المناسبة" onerror="this.style.display='none'"><div>٢. أختار النقود المناسبة.</div></div>
+<div class="step"><img class="step-photo" src="https://static.vecteezy.com/system/resources/previews/002/577/638/large_2x/hand-giving-money-and-take-paper-bag-from-staff-cashier-in-store-photo.jpg" alt="أعطي النقود للبائع" onerror="this.style.display='none'"><div>٣. أعطي النقود للبائع.</div></div>
+<div class="step"><img class="step-photo" src="https://media.istockphoto.com/id/1729402032/photo/an-unrecognizable-beautiful-woman-holding-her-shopping-bags.jpg?s=612x612&w=0&k=20&c=lld45QpIxSQUrhVsZLPuSC3X08jJYU6rsHT8U4l7MS0=" alt="أستلم السلعة وأقول شكرًا" onerror="this.style.display='none'"><div>٤. أستلم السلعة وأقول شكرًا.</div></div>
+</div><button type="button" class="btn" onclick="speakByKey('steps')">🔊 اسمع الخطوات</button></div>
+</section>
+
+<section id="shop" class="panel">
+<div class="card"><h2>متجر التدريب</h2><div class="row" style="justify-content:space-between;margin-bottom:10px"><p style="margin:0">اختيار ما أريد شراءه، ثم اختيار النقود. الأسعار تدريبية ومبسطة.</p><div class="row"><button type="button" class="btn" onclick="speakByKey('shop_intro')">🔊 اسمع متجر التدريب</button></div></div><div class="grid" id="shopGrid"></div><div class="question" id="shopPrompt">اختيار سلعة من المتجر.</div><div class="options" id="shopMoney"></div><div class="feedback" id="shopFb" aria-live="polite"></div><div class="row"><button type="button" class="btn" onclick="resetShop()">البداية من جديد</button><button type="button" class="btn" onclick="speakByKey('want_buy')">🔊 عبارة أستخدمها</button></div></div>
+<div class="card"><h3>عبارات التواصل</h3><div class="row">
+<button type="button" class="btn" onclick="speakByKey('salam')">السلام عليكم</button>
+<button type="button" class="btn" onclick="speakByKey('want_buy')">أريد شراء هذا</button>
+<button type="button" class="btn" onclick="speakByKey('how_much')">كم السعر؟</button>
+<button type="button" class="btn" onclick="speakByKey('thanks')">شكرًا</button>
+</div></div>
+</section>
+
+<section id="cards" class="panel">
+<div class="card"><h2>بطاقات النقود والسلع للطباعة والقص</h2><p>طباعة هذه الصفحة، ثم قصّ البطاقات واستخدامها في المطابقة واللعب التمثيلي. يمكن تغليفها حراريًا.</p><div class="grid" id="printMoney"></div></div>
+<div class="card"><h2>بطاقات خطوات الشراء</h2><div class="grid">
+<div class="money" onclick="speakByKey('card_step_1')"><img class="step-photo" src="https://media.istockphoto.com/id/1184048369/photo/woman-is-shopping-in-supermarket-and-scanning-barcode-with-smartphone.jpg?s=612x612&w=0&k=20&c=Chvm-dp_pUoCp_21RVIwxPbUR3tHN2HeiKBQrg8SCKA=" alt="أنظر إلى السعر" onerror="this.style.display='none'"><b>أنظر إلى السعر</b></div>
+<div class="money" onclick="speakByKey('card_step_2')"><img class="step-photo" src="https://media.istockphoto.com/id/911564200/photo/female-hand-with-money-in-supermarket-shop-american-dollar-us-dollar-cash-on-cashiers-desk.jpg?s=612x612&w=0&k=20&c=xO-GSpib4Y3mzyQYfD76_nHCH7AKj0Yyf1PpRUgNGow=" alt="أختار النقود" onerror="this.style.display='none'"><b>أختار النقود</b></div>
+<div class="money" onclick="speakByKey('card_step_3')"><img class="step-photo" src="https://static.vecteezy.com/system/resources/previews/002/577/638/large_2x/hand-giving-money-and-take-paper-bag-from-staff-cashier-in-store-photo.jpg" alt="أدفع للبائع" onerror="this.style.display='none'"><b>أدفع للبائع</b></div>
+<div class="money" onclick="speakByKey('card_step_4')"><img class="step-photo" src="https://media.istockphoto.com/id/1729402032/photo/an-unrecognizable-beautiful-woman-holding-her-shopping-bags.jpg?s=612x612&w=0&k=20&c=lld45QpIxSQUrhVsZLPuSC3X08jJYU6rsHT8U4l7MS0=" alt="أستلم مشترياتي" onerror="this.style.display='none'"><b>أستلم مشترياتي</b></div>
+</div></div>
+</section>
+
+<section id="guide" class="panel">
+<div class="card"><h2>دليل الاستخدام للمعلم والأسرة</h2><h3>طريقة التدريس</h3>
+<div class="step"><b>المرحلة ١ — التهيئة:</b> استخدام نقود تعليمية كبيرة وواضحة، والبدء بفئة واحدة أو فئتين فقط.</div>
+<div class="step"><b>المرحلة ٢ — التمييز:</b> قول «أعطني ١ ريال» وتقديم خيارين، مع استخدام التلقين بالإشارة ثم تخفيف المساعدة تدريجيًا.</div>
+<div class="step"><b>المرحلة ٣ — المطابقة:</b> مطابقة البطاقة مع بطاقة الرقم، ثم مع السعر.</div>
+<div class="step"><b>المرحلة ٤ — الشراء:</b> تمثيل متجر داخل الصف باستخدام منتجات حقيقية آمنة ونقود تدريبية.</div>
+<div class="step"><b>المرحلة ٥ — التعميم:</b> تطبيق المهارة في المنزل، ثم في متجر حقيقي بمرافقة الأسرة وبمبلغ بسيط.</div>
+<h3>التدرج المقترح</h3><ul><li>المستوى الأول: تمييز ١ ريال و٥ ريالات.</li><li>المستوى الثاني: إضافة ١٠ ريالات.</li><li>المستوى الثالث: إضافة ٢٠ و٥٠ ريالًا.</li><li>المستوى الرابع: اختيار مبلغ السعر من بين عدة خيارات.</li><li>المستوى الخامس: شراء سلعة وتسليم المبلغ مع تذكير بصري.</li></ul>
+<h3>تكييف النشاط حسب مستوى الطالب والطالبة</h3><ul><li><b>دعم مرتفع:</b> خياران فقط، صورة كبيرة، استجابة بالإشارة أو تسليم البطاقة، وتعزيز فوري.</li><li><b>دعم متوسط:</b> ثلاثة خيارات، تسمية الفئة أو مطابقتها، وتقليل التلقين.</li><li><b>دعم أقل:</b> اختيار المبلغ من خمس فئات، ثم أداء خطوات الشراء باستقلالية.</li></ul>
+<p class="small">تنبيه تربوي: لا يتم الانتقال إلى جمع الفئات أو حساب الباقي إلا بعد إتقان تمييز الفئات والشراء بمبلغ محدد. استخدام نقود تدريبية في الصف، وعدم ترك النقود الحقيقية دون إشراف.</p></div>
+<div class="card"><h2>خطة تدريب منزلية قصيرة</h2><p>٣–٥ دقائق يوميًا، في موقف طبيعي وممتع.</p><ol><li>يطلب الطالب أو الطالبة غرضًا واحدًا مألوفًا.</li><li>يعرض ولي الأمر السعر بصورة ورقم واضح.</li><li>يتم اختيار النقود من خيارين.</li><li>تسليم النقود واستلام الغرض مع تعزيز المحاولة.</li></ol><p>تجنب الضغط وكثرة التصحيح؛ وإعادة المحاولة لاحقًا مع مساعدة أقل.</p></div>
+</section>
+
+<section id="record" class="panel">
+<div class="card"><h2>بطاقة متابعة إتقان المهارة</h2><p>تسجيل أداء الطالب أو الطالبة في كل جلسة.</p><label>اسم الطالب / الطالبة</label><input id="student" placeholder="كتابة الاسم"><label>المهارة</label><select id="skill"><option>تمييز فئة ١ ريال</option><option>تمييز فئة ٥ ريالات</option><option>تمييز فئة ١٠ ريالات</option><option>تمييز فئة ٢٠ ريالًا</option><option>تمييز فئة ٥٠ ريالًا</option><option>اختيار المبلغ المطابق للسعر</option><option>تسليم النقود للبائع</option><option>إتمام خطوات الشراء</option></select><label>مستوى الأداء</label><select id="level"><option>مستقل / مستقلة</option><option>بإشارة أو تلميح بصري</option><option>بمساعدة لفظية</option><option>بمساعدة جسدية جزئية</option><option>يحتاج إلى تدريب إضافي</option></select><label>ملاحظات</label><input id="notes" placeholder="مثال: تم الاختيار من بين خيارين"><div class="row"><button type="button" class="btn" onclick="addRecord()">إضافة للسجل</button><button type="button" class="btn" onclick="window.print()">طباعة السجل</button></div><div id="records"></div><p class="small">السجل مؤقت داخل الصفحة الحالية؛ نسخ النتائج أو طباعتها قبل إغلاقها.</p></div>
+</section>
+</main>
+
+<footer><div style="font-size:22px;font-weight:bold">صُممت بواسطة</div><div>المعلمة: وجدان عبدالرحمن الزهراني</div><div>المدرسة: المتوسطة السادسة بالقطيف</div><div>مديرة المدرسة: لطيفة عبدالله الدوسري</div><p>حقيبة تعليمية للتدريب على مهارات استخدام النقود والشراء</p></footer>
+
+<script>
+const EMBEDDED_VOICES = {};
+
+const money=[
+  {
+    v:1,n:'ريال واحد',kind:'عملة سعودية معتمدة',cls:'coin',key:'m_1',
+    img:'https://www.leftovercurrency.com/app/uploads/2020/09/1-riyal-coin-saudi-arabia-obverse-1.jpg'
+  },
+  {
+    v:5,n:'خمسة ريالات',kind:'ورقة نقدية معتمدة',cls:'note',key:'m_5',
+    img:'https://www.banknoteworld.com/images/product/Saudi%20Arabia%205%20Riyal%20Banknote%2C%202024%2C%20P-46%2C%20UNC%2C%20Polymer.jpg'
+  },
+  {
+    v:10,n:'عشرة ريالات',kind:'ورقة نقدية معتمدة',cls:'note',key:'m_10',
+    img:'https://i.ebayimg.com/images/g/ju0AAeSwBd5rBx2A/s-l1200.jpg'
+  },
+  {
+    v:20,n:'عشرون ريالًا',kind:'ورقة نقدية معتمدة',cls:'note',key:'m_20',
+    img:'https://specialbanknote.com/wp-content/uploads/2022/05/Saudi-Arabia-New-20-Riyal-commemorative-Banknote-2020-UNC.jpg'
+  },
+  {
+    v:50,n:'خمسون ريالًا',kind:'ورقة نقدية معتمدة',cls:'note',key:'m_50',
+    img:'https://www.banknoteworld.com/images/product/Saudi%20Arabia%2050%20Riyals%20Banknote%2C%202024%20%28AH1445%29%2C%20P-48b%2C%20UNC.jpg'
+  }
+];
+
+const products=[
+  {
+    e:'💧',n:'ماء',p:1,priceKey:'price_1',shopKey:'shop_water',cardKey:'card_prod_water',
+    img:'https://upload.wikimedia.org/wikipedia/commons/4/4b/Plastic_Water_Bottle.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'
+  },
+  {
+    e:'🍎',n:'تفاحة',p:5,priceKey:'price_5',shopKey:'shop_apple',cardKey:'card_prod_apple',
+    img:'https://upload.wikimedia.org/wikipedia/commons/6/63/Beautiful_red_apple.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original'
+  },
+  {
+    e:'🥛',n:'حليب',p:10,priceKey:'price_10',shopKey:'shop_milk',cardKey:'card_prod_milk',
+    img:'https://i.ebayimg.com/images/g/JTAAAOSw6CRm2QLC/s-l1200.jpg'
+  },
+  {
+    e:'🥪',n:'ساندويتش',p:20,priceKey:'price_20',shopKey:'shop_sandwich',cardKey:'card_prod_sandwich',
+    img:'https://img.magnific.com/free-photo/grilled-sandwich-with-bacon-fried-egg-tomato-lettuce-served-wooden-cutting-board_1150-42571.jpg?semt=ais_hybrid&w=740&q=80'
+  },
+  {
+    e:'🎒',n:'حقيبة',p:50,priceKey:'price_50',shopKey:'shop_bag',cardKey:'card_prod_bag',
+    img:'https://cdn.shopify.com/s/files/1/0604/1151/1030/files/135711977_1-Real_20_20Madrid_20_2016_20_20Backpack_900x.jpg.webp?v=1782906096'
+  }
+];
+
+function productVisualHTML(p, compact=false){
+  const h = compact ? '56px' : '110px';
+  const w = compact ? '78px' : '100%';
+  return `
+    <div class="product" style="${compact ? 'min-height:64px;padding:6px' : ''}">
+      <img src="${p.img}" alt="${p.n}" style="width:${w};height:${h};object-fit:cover;border-radius:10px" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+      <span style="display:none;font-size:${compact ? '28px' : '48px'}">${p.e}</span>
+    </div>
+  `;
+}
+
+let customVoices = Object.assign({}, EMBEDDED_VOICES);
+let db = null;
+
+function initAudioDB(){
+  return new Promise((resolve)=>{
+    if(!('indexedDB' in window)){ resolve(); return; }
+    const req = indexedDB.open('WajdanMoneyBagDB', 1);
+    req.onupgradeneeded = (e)=>{
+      const database = e.target.result;
+      if(!database.objectStoreNames.contains('voices')){
+        database.createObjectStore('voices', { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = (e)=>{
+      db = e.target.result;
+      loadVoicesFromDB().then(resolve);
+    };
+    req.onerror = ()=> resolve();
+  });
+}
+
+function loadVoicesFromDB(){
+  return new Promise((resolve)=>{
+    if(!db){ resolve(); return; }
+    const tx = db.transaction('voices', 'readonly');
+    const store = tx.objectStore('voices');
+    const req = store.getAll();
+    req.onsuccess = ()=>{
+      customVoices = Object.assign({}, EMBEDDED_VOICES);
+      (req.result || []).forEach(item => { customVoices[item.key] = item.audio; });
+      resolve();
+    };
+    req.onerror = ()=> resolve();
+  });
+}
+
+let currentAudioPlayer = null;
+function playAudioData(dataUrl){
+  if(currentAudioPlayer){
+    currentAudioPlayer.pause();
+    currentAudioPlayer.currentTime = 0;
+  }
+  if(dataUrl){
+    const audio = new Audio(dataUrl);
+    currentAudioPlayer = audio;
+    audio.play().catch(()=>{});
+    return true;
+  }
+  return false;
+}
+
+function speakByKey(key){
+  if(customVoices[key]){
+    playAudioData(customVoices[key]);
+  }
+}
+
+function currencyVisualHTML(m, compact=false){
+  const coinClass = m.v === 1 ? 'coin-img' : '';
+  const altClass = m.v === 1 ? 'coin' : 'note';
+  const altInner = m.v === 1 ? `<span class="num">${m.v}</span>` : `<span class="num">${m.v}</span><span>ريال</span>`;
+  return `
+    <div class="currency-box" ${compact ? 'style="min-height:60px;margin:0"' : ''}>
+      <img
+        src="${m.img}"
+        alt="${m.n}"
+        class="currency-img ${coinClass}"
+        ${compact ? 'style="max-height:56px"' : ''}
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+      >
+      <div class="fallback-visual" style="display:none">
+        <div class="${altClass}" ${compact ? 'style="width:54px;height:54px;min-height:54px;font-size:18px"' : ''}>${altInner}</div>
+      </div>
+    </div>
+  `;
+}
+
+function moneyHTML(m){
+  return `
+    <div class="money" role="button" tabindex="0" onclick="speakByKey('${m.key}')">
+      ${currencyVisualHTML(m)}
+      <div><b>${m.n}</b></div>
+      <div class="kind">${m.kind}</div>
+    </div>
+  `;
+}
+
+document.getElementById('moneyGrid').innerHTML = money.map(moneyHTML).join('');
+document.getElementById('printMoney').innerHTML = money.map(moneyHTML).join('') + products.map(p => {
+  const mObj = money.find(x => x.v === p.p);
+  return `
+    <div class="money" role="button" tabindex="0" onclick="speakByKey('${p.cardKey}')">
+      ${productVisualHTML(p, true)}
+      <b>${p.n}</b>
+      <div>السعر: ${p.p} ريال</div>
+      ${mObj ? `<div class="small" style="margin-top:6px">الفئة المطابقة:</div>${currencyVisualHTML(mObj, true)}` : ''}
+    </div>
+  `;
+}).join('');
+
+function openTab(tabName){
+  document.querySelectorAll('nav button,.panel').forEach(x => x.classList.remove('active'));
+  const btn = document.querySelector(`nav button[data-tab="${tabName}"]`);
+  if(btn) btn.classList.add('active');
+  const panel = document.getElementById(tabName);
+  if(panel) panel.classList.add('active');
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+function choose(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+function distract(correct){
+  const others = money.map(m => m.v).filter(v => v !== correct).sort(() => Math.random() - 0.5).slice(0, 2);
+  return [correct, ...others].sort(() => Math.random() - 0.5);
+}
+
+function newMatch(){
+  let m = choose(money);
+  document.getElementById('matchQ').innerHTML = `أين بطاقة <span class="big">${m.v} ريال</span>؟`;
+  document.getElementById('matchQ').dataset.answer = m.v;
+  document.getElementById('matchQ').dataset.voiceKey = `match_q_${m.v}`;
+  document.getElementById('matchOpts').innerHTML = distract(m.v).map(v => {
+    const mItem = money.find(x => x.v === v);
+    return `<button type="button" onclick="answer('match',${v})">${currencyVisualHTML(mItem, true)}<span>${v} ريال</span></button>`;
+  }).join('');
+  document.getElementById('matchFb').textContent = '';
+}
+
+function speakMatchQuestion(){
+  const vKey = document.getElementById('matchQ').dataset.voiceKey || 'match_q_1';
+  speakByKey(vKey);
+}
+
+function answer(which, v){
+  let q = document.getElementById(which+'Q'), fb = document.getElementById(which+'Fb');
+  let ok = Number(q.dataset.answer) === v;
+  fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+  fb.textContent = ok ? 'أحسنت! إجابة صحيحة ⭐' : 'المحاولة مرة أخرى، النظر إلى الرقم.';
+  if(ok) speakByKey('good');
+  else speakByKey('try_again');
+}
+
+function newBuy(){
+  let p = choose(products);
+  document.getElementById('buyEmoji').innerHTML = productVisualHTML(p, false);
+  document.getElementById('buyQ').innerHTML = `${p.n} — السعر <span class="big">${p.p} ريال</span><br>كم أدفع؟`;
+  document.getElementById('buyQ').dataset.answer = p.p;
+  document.getElementById('buyQ').dataset.priceKey = p.priceKey;
+  document.getElementById('buyOpts').innerHTML = distract(p.p).map(v => {
+    const mItem = money.find(x => x.v === v);
+    return `<button type="button" onclick="answer('buy',${v})">${currencyVisualHTML(mItem, true)}<span>${v} ريال</span></button>`;
+  }).join('');
+  document.getElementById('buyFb').textContent = '';
+}
+
+function speakBuyQuestion(){
+  const pKey = document.getElementById('buyQ').dataset.priceKey || 'price_1';
+  speakByKey(pKey);
+}
+
+let selected = null;
+function buildShop(){
+  document.getElementById('shopGrid').innerHTML = products.map((p,i) => `
+    <div class="money" onclick="selectProduct(${i})">
+      ${productVisualHTML(p, false)}
+      <b>${p.n}</b>
+      <div>${p.p} ريال</div>
+    </div>
+  `).join('');
+}
+
+function selectProduct(i){
+  selected = products[i];
+  document.getElementById('shopPrompt').textContent = `تم اختيار ${selected.n}. السعر ${selected.p} ريال. اختيار النقود.`;
+  document.getElementById('shopPrompt').dataset.answer = selected.p;
+  document.getElementById('shopMoney').innerHTML = money.map(m => `
+    <button type="button" onclick="pay(${m.v})">${currencyVisualHTML(m, true)}<span>${m.v} ريال</span></button>
+  `).join('');
+  document.getElementById('shopFb').textContent = '';
+  speakByKey(selected.shopKey);
+}
+
+function pay(v){
+  let fb = document.getElementById('shopFb');
+  let ok = selected && v === selected.p;
+  fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+  fb.textContent = ok ? 'رائع! تم دفع المبلغ الصحيح واستلام المشتريات 🛍️' : 'هذا ليس المبلغ المطابق. مقارنة السعر بالنقود مرة أخرى.';
+  if(ok) speakByKey('good');
+  else speakByKey('try_again');
+}
+
+function resetShop(){
+  selected = null;
+  document.getElementById('shopPrompt').textContent = 'اختيار سلعة من المتجر.';
+  document.getElementById('shopMoney').innerHTML = '';
+  document.getElementById('shopFb').textContent = '';
+}
+
+function addRecord(){
+  let name = document.getElementById('student').value || '—',
+      skill = document.getElementById('skill').value,
+      level = document.getElementById('level').value,
+      notes = document.getElementById('notes').value;
+  let d = document.createElement('div');
+  d.className = 'step';
+  d.textContent = `${name} | ${skill} | ${level} | ${notes}`;
+  document.getElementById('records').appendChild(d);
+  document.getElementById('notes').value = '';
+}
+
+try { initAudioDB(); } catch(e) {}
+newMatch();
+newBuy();
+buildShop();
+
+(function(){
+  function handleNavClick(e){
+    const btn = e.target.closest('nav button[data-tab], [data-tab]');
+    if(!btn) return;
+    const tab = btn.getAttribute('data-tab');
+    if(tab && typeof openTab === 'function'){
+      e.preventDefault();
+      openTab(tab);
+    }
+  }
+  document.addEventListener('click', handleNavClick);
+})();
+</script></body></html>
